@@ -24,8 +24,12 @@ class CBackend:
         self.level = 0
 
     def emit(self, statements: list[Any]) -> str:
-        functions = [node for node in statements if isinstance(node, nuve.FunctionStatement)]
-        main_body = [node for node in statements if not isinstance(node, nuve.FunctionStatement)]
+        functions = [
+            node for node in statements if isinstance(node, nuve.FunctionStatement)
+        ]
+        main_body = [
+            node for node in statements if not isinstance(node, nuve.FunctionStatement)
+        ]
         lines = [
             "/* Nüve freestanding çıktısı — otomatik üretildi. */",
             "typedef long nuve_int_t;",
@@ -76,12 +80,17 @@ class CBackend:
             return [indent + self.expression(node.expression) + ";"]
         if isinstance(node, nuve.LetStatement):
             self.validate_name(node.name)
-            return [indent + f"nuve_int_t {node.name} = {self.expression(node.initializer)};"]
+            return [
+                indent
+                + f"nuve_int_t {node.name} = {self.expression(node.initializer)};"
+            ]
         if isinstance(node, nuve.AssignStatement):
             self.validate_name(node.name)
             return [indent + f"{node.name} = {self.expression(node.value)};"]
         if isinstance(node, nuve.SetIndexStatement):
-            raise CBackendError("freestanding backend henüz dizi/sözlük indisi atamasını desteklemiyor")
+            raise CBackendError(
+                "freestanding backend henüz dizi/sözlük indisi atamasını desteklemiyor"
+            )
         if isinstance(node, nuve.Block):
             return self.block_lines(node)
         if isinstance(node, nuve.IfStatement):
@@ -104,7 +113,9 @@ class CBackend:
             lines.append(indent + "}")
             return lines
         if isinstance(node, nuve.ForStatement):
-            raise CBackendError("freestanding backend için şimdilik yalnızca iken döngüsü kullanılabilir")
+            raise CBackendError(
+                "freestanding backend için şimdilik yalnızca iken döngüsü kullanılabilir"
+            )
         if isinstance(node, nuve.BreakStatement):
             return [indent + "break;"]
         if isinstance(node, nuve.ContinueStatement):
@@ -113,10 +124,14 @@ class CBackend:
             value = "0" if node.value is None else self.expression(node.value)
             return [indent + f"return {value};"]
         if isinstance(node, nuve.ImportStatement):
-            raise CBackendError("freestanding backend modül importunu henüz desteklemiyor")
+            raise CBackendError(
+                "freestanding backend modül importunu henüz desteklemiyor"
+            )
         if isinstance(node, nuve.FunctionStatement):
             raise CBackendError("fonksiyon yalnızca dosya seviyesinde tanımlanabilir")
-        raise CBackendError(f"freestanding backend deyimi desteklemiyor: {type(node).__name__}")
+        raise CBackendError(
+            f"freestanding backend deyimi desteklemiyor: {type(node).__name__}"
+        )
 
     def expression(self, node: Any) -> str:
         if isinstance(node, nuve.Literal):
@@ -134,17 +149,32 @@ class CBackend:
             self.validate_name(node.name)
             return node.name
         if isinstance(node, (nuve.Array, nuve.MapLiteral, nuve.Index)):
-            raise CBackendError("freestanding backend dizi/sözlük/indeks ifadelerini henüz desteklemiyor")
+            raise CBackendError(
+                "freestanding backend dizi/sözlük/indeks ifadelerini henüz desteklemiyor"
+            )
         if isinstance(node, nuve.Unary):
             operator = {"MINUS": "-", "TILDE": "~"}.get(node.operator, "!")
             return f"({operator}{self.expression(node.right)})"
         if isinstance(node, nuve.Binary):
             operators = {
-                "PLUS": "+", "MINUS": "-", "STAR": "*", "SLASH": "/", "PERCENT": "%",
-                "EQ": "==", "NE": "!=", "LT": "<", "LE": "<=", "GT": ">", "GE": ">=",
-                "AND": "&&", "OR": "||",
-                "BIT_AND": "&", "BIT_OR": "|", "BIT_XOR": "^",
-                "SHIFT_LEFT": "<<", "SHIFT_RIGHT": ">>",
+                "PLUS": "+",
+                "MINUS": "-",
+                "STAR": "*",
+                "SLASH": "/",
+                "PERCENT": "%",
+                "EQ": "==",
+                "NE": "!=",
+                "LT": "<",
+                "LE": "<=",
+                "GT": ">",
+                "GE": ">=",
+                "AND": "&&",
+                "OR": "||",
+                "BIT_AND": "&",
+                "BIT_OR": "|",
+                "BIT_XOR": "^",
+                "SHIFT_LEFT": "<<",
+                "SHIFT_RIGHT": ">>",
             }
             if node.operator not in operators:
                 raise CBackendError(f"C backend işlemi desteklemiyor: {node.operator}")
@@ -155,7 +185,9 @@ class CBackend:
                 if name in {"yazdır", "yazdir", "ekrana_yaz", "ekranayaz"}:
                     calls = []
                     for argument in node.arguments:
-                        if isinstance(argument, nuve.Literal) and isinstance(argument.value, str):
+                        if isinstance(argument, nuve.Literal) and isinstance(
+                            argument.value, str
+                        ):
                             calls.append(f"nv_print({self.expression(argument)})")
                         else:
                             calls.append(f"nv_print_num({self.expression(argument)})")
@@ -174,24 +206,37 @@ class CBackend:
                     return f"nv_mem_read8({self.expression(node.arguments[0])})"
                 if name in {"bellek_yaz8", "bellekyaz8"} and len(node.arguments) == 2:
                     return f"(nv_mem_write8({self.expression(node.arguments[0])}, (unsigned char){self.expression(node.arguments[1])}), 0)"
-                if name in {"ekran_temizle", "ekrantemizle"} and len(node.arguments) == 1:
+                if (
+                    name in {"ekran_temizle", "ekrantemizle"}
+                    and len(node.arguments) == 1
+                ):
                     return f"(nv_gui_clear({self.expression(node.arguments[0])}), 0)"
                 if name in {"piksel", "pixel"} and len(node.arguments) == 3:
-                    args = ", ".join(self.expression(argument) for argument in node.arguments)
+                    args = ", ".join(
+                        self.expression(argument) for argument in node.arguments
+                    )
                     return f"(nv_gui_pixel({args}), 0)"
                 if name in {"dikdortgen", "dikdörtgen"} and len(node.arguments) == 5:
-                    args = ", ".join(self.expression(argument) for argument in node.arguments)
+                    args = ", ".join(
+                        self.expression(argument) for argument in node.arguments
+                    )
                     return f"(nv_gui_rect({args}), 0)"
                 if name in {"grafik_metin", "grafikmetin"} and len(node.arguments) == 4:
-                    args = ", ".join(self.expression(argument) for argument in node.arguments)
+                    args = ", ".join(
+                        self.expression(argument) for argument in node.arguments
+                    )
                     return f"(nv_gui_text({args}), 0)"
             return f"{self.expression(node.callee)}({', '.join(self.expression(arg) for arg in node.arguments)})"
-        raise CBackendError(f"freestanding backend ifadesi desteklemiyor: {type(node).__name__}")
+        raise CBackendError(
+            f"freestanding backend ifadesi desteklemiyor: {type(node).__name__}"
+        )
 
     @classmethod
     def validate_name(cls, name: str) -> None:
         if not cls.IDENTIFIER.match(name):
-            raise CBackendError(f"freestanding C backend için ASCII isim gerekir: {name}")
+            raise CBackendError(
+                f"freestanding C backend için ASCII isim gerekir: {name}"
+            )
 
 
 def emit_c(source: str) -> str:

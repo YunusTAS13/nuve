@@ -7,8 +7,9 @@ uygulaması olmaya devam ederken bytecode yolu da deneysel olarak kullanılabili
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
 import nuve
 
@@ -61,7 +62,9 @@ class Compiler:
         elif isinstance(node, nuve.Binary):
             if node.operator in ("AND", "OR"):
                 self.expression(node.left)
-                jump = self.emit("JUMP_IF_FALSE" if node.operator == "AND" else "JUMP_IF_TRUE", -1)
+                jump = self.emit(
+                    "JUMP_IF_FALSE" if node.operator == "AND" else "JUMP_IF_TRUE", -1
+                )
                 self.expression(node.right)
                 self.emit("TO_BOOL")
                 end_jump = self.emit("JUMP", -1)
@@ -82,7 +85,9 @@ class Compiler:
             self.expression(node.index)
             self.emit("GET_INDEX")
         else:
-            raise BytecodeError(f"bytecode ifadesi desteklenmiyor: {type(node).__name__}")
+            raise BytecodeError(
+                f"bytecode ifadesi desteklenmiyor: {type(node).__name__}"
+            )
 
     def statement(self, node: Any) -> None:
         if isinstance(node, nuve.ExpressionStatement):
@@ -166,11 +171,20 @@ class Compiler:
             self.emit("IMPORT")
             self.emit("POP")
         else:
-            raise BytecodeError(f"bytecode deyimi desteklenmiyor: {type(node).__name__}")
+            raise BytecodeError(
+                f"bytecode deyimi desteklenmiyor: {type(node).__name__}"
+            )
 
 
 class BytecodeFunction:
-    def __init__(self, name: str, parameters: tuple[str, ...], code: Code, closure: nuve.Environment, vm: VM):
+    def __init__(
+        self,
+        name: str,
+        parameters: tuple[str, ...],
+        code: Code,
+        closure: nuve.Environment,
+        vm: VM,
+    ):
         self.name = name
         self.parameters = parameters
         self.code = code
@@ -206,7 +220,9 @@ class VM:
     def run(self, statements: list[Any]) -> Any:
         return self.run_code(Compiler().compile(statements), self.globals)
 
-    def run_code(self, code: Code, environment: nuve.Environment, in_function: bool = False) -> Any:
+    def run_code(
+        self, code: Code, environment: nuve.Environment, in_function: bool = False
+    ) -> Any:
         stack: list[Any] = []
         ip = 0
         while ip < len(code.instructions):
@@ -232,9 +248,9 @@ class VM:
                 stack.append(values)
             elif operation == "MAKE_MAP":
                 count = operands[0]
-                values = stack[-count * 2:] if count else []
+                values = stack[-count * 2 :] if count else []
                 if count:
-                    del stack[-count * 2:]
+                    del stack[-count * 2 :]
                 stack.append(dict(zip(values[::2], values[1::2])))
             elif operation == "UNARY":
                 value = stack.pop()
@@ -258,7 +274,9 @@ class VM:
                     del stack[-count:]
                 callee = stack.pop()
                 if not callable(callee):
-                    raise BytecodeError(f"çağrılabilir olmayan değer: {nuve.nuve_string(callee)}")
+                    raise BytecodeError(
+                        f"çağrılabilir olmayan değer: {nuve.nuve_string(callee)}"
+                    )
                 try:
                     stack.append(callee(*arguments))
                 except nuve.NuveError:
@@ -287,7 +305,9 @@ class VM:
             elif operation == "ITER_INIT":
                 iterable = stack.pop()
                 if not isinstance(iterable, (list, str, dict)):
-                    raise BytecodeError("için döngüsü dizi, metin veya sözlük üzerinde çalışır")
+                    raise BytecodeError(
+                        "için döngüsü dizi, metin veya sözlük üzerinde çalışır"
+                    )
                 stack.append(iter(iterable))
             elif operation == "ITER_NEXT":
                 iterator = stack[-1]
@@ -297,11 +317,17 @@ class VM:
                     stack.pop()
                     ip = operands[0]
             elif operation == "MAKE_FUNCTION":
-                stack.append(BytecodeFunction(operands[0], operands[1], operands[2], environment, self))
+                stack.append(
+                    BytecodeFunction(
+                        operands[0], operands[1], operands[2], environment, self
+                    )
+                )
             elif operation == "IMPORT":
                 path = stack.pop()
                 if not isinstance(path, str):
-                    raise BytecodeError("kullan yalnızca dosya yolu olan bir metin alır")
+                    raise BytecodeError(
+                        "kullan yalnızca dosya yolu olan bir metin alır"
+                    )
                 filename = path if path.endswith(".nv") else path + ".nv"
                 full_path = os.path.abspath(os.path.join(self.base_dir, filename))
                 if full_path in self.loaded_files:

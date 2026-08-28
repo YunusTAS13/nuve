@@ -3,3 +3,6 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 kernel/build/
+src/*.egg-info
+uv.lock
+.python-version

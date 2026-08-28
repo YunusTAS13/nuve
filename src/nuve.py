@@ -12,8 +12,9 @@ import argparse
 import math
 import os
 import sys
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from typing import Any, Callable, Iterable
+from typing import Any
 
 VERSION = "0.5.0"
 
@@ -89,50 +90,45 @@ KEYWORDS = {
 class Lexer:
     """Kaynak metni token akışına çevirir."""
 
-    TWO_CHAR = {"==", "!=", "<=", ">=", "&&", "||", "->", "<<", ">>"}
-    ONE_CHAR = {
-        "=": "ASSIGN",
-        "+": "PLUS",
-        "-": "MINUS",
-        "*": "STAR",
-        "/": "SLASH",
-        "%": "PERCENT",
-        "!": "BANG",
-        "~": "TILDE",
-        "&": "BIT_AND",
-        "|": "BIT_OR",
-        "^": "BIT_XOR",
-        "<": "LT",
-        ">": "GT",
-        "(": "LPAREN",
-        ")": "RPAREN",
-        "{": "LBRACE",
-        "}": "RBRACE",
-        "[": "LBRACKET",
-        "]": "RBRACKET",
-        ":": "COLON",
-        ",": "COMMA",
-        ";": "SEMICOLON",
-        ".": "DOT",
-    }
-
     def __init__(self, source: str):
         self.source = source
         self.index = 0
         self.line = 1
         self.column = 1
+        self.TWO_CHAR = {"==", "!=", "<=", ">=", "&&", "||", "->", "<<", ">>"}
+        self.ONE_CHAR = {
+            "=": "ASSIGN",
+            "+": "PLUS",
+            "-": "MINUS",
+            "*": "STAR",
+            "/": "SLASH",
+            "%": "PERCENT",
+            "!": "BANG",
+            "~": "TILDE",
+            "&": "BIT_AND",
+            "|": "BIT_OR",
+            "^": "BIT_XOR",
+            "<": "LT",
+            ">": "GT",
+            "(": "LPAREN",
+            ")": "RPAREN",
+            "{": "LBRACE",
+            "}": "RBRACE",
+            "[": "LBRACKET",
+            "]": "RBRACKET",
+            ":": "COLON",
+            ",": "COMMA",
+            ";": "SEMICOLON",
+            ".": "DOT",
+        }
 
     def tokenize(self) -> list[Token]:
         tokens: list[Token] = []
         while not self.at_end:
             char = self.current
-            if char in " \t\r":
+            if char in " \t\r" or char == "\n":
                 self.advance()
-            elif char == "\n":
-                self.advance()
-            elif char == "#":
-                self.skip_comment()
-            elif char == "/" and self.peek == "/":
+            elif char == "#" or char == "/" and self.peek == "/":
                 self.skip_comment()
             elif char.isdigit():
                 tokens.append(self.number())
@@ -155,7 +151,9 @@ class Lexer:
 
     @property
     def peek(self) -> str:
-        return "\0" if self.index + 1 >= len(self.source) else self.source[self.index + 1]
+        return (
+            "\0" if self.index + 1 >= len(self.source) else self.source[self.index + 1]
+        )
 
     def advance(self) -> str:
         char = self.current
@@ -183,16 +181,20 @@ class Lexer:
             while self.current in valid:
                 self.advance()
             if self.index == digit_start:
-                raise LexerError(f"{line}:{column}: sayı tabanından sonra rakam bekleniyor")
-            raw = self.source[digit_start:self.index]
-            return Token("NUMBER", int(raw, 16 if base_marker == "x" else 2), line, column)
+                raise LexerError(
+                    f"{line}:{column}: sayı tabanından sonra rakam bekleniyor"
+                )
+            raw = self.source[digit_start : self.index]
+            return Token(
+                "NUMBER", int(raw, 16 if base_marker == "x" else 2), line, column
+            )
         while self.current.isdigit():
             self.advance()
         if self.current == "." and self.peek.isdigit():
             self.advance()
             while self.current.isdigit():
                 self.advance()
-        raw = self.source[start:self.index]
+        raw = self.source[start : self.index]
         value: int | float = float(raw) if "." in raw else int(raw)
         return Token("NUMBER", value, line, column)
 
@@ -201,7 +203,7 @@ class Lexer:
         start = self.index
         while self.current.isalnum() or self.current == "_":
             self.advance()
-        value = self.source[start:self.index]
+        value = self.source[start : self.index]
         return Token(KEYWORDS.get(value, "IDENT"), value, line, column)
 
     def string(self) -> Token:
@@ -448,13 +450,17 @@ class Parser:
             parameters: list[str] = []
             if not self.check("RPAREN"):
                 while True:
-                    parameters.append(self.consume("IDENT", "parametre adı bekleniyor").value)
+                    parameters.append(
+                        self.consume("IDENT", "parametre adı bekleniyor").value
+                    )
                     if not self.match("COMMA"):
                         break
             self.consume("RPAREN", "parametre listesinden sonra ')' bekleniyor")
             return FunctionStatement(name.value, parameters, self.block())
         if self.match("RETURN"):
-            value = None if self.check("RBRACE", "EOF", "SEMICOLON") else self.expression()
+            value = (
+                None if self.check("RBRACE", "EOF", "SEMICOLON") else self.expression()
+            )
             self.optional_semicolon()
             return ReturnStatement(value)
 
@@ -635,7 +641,12 @@ class Environment:
 
 
 class NuveFunction:
-    def __init__(self, declaration: FunctionStatement, closure: Environment, interpreter: Interpreter):
+    def __init__(
+        self,
+        declaration: FunctionStatement,
+        closure: Environment,
+        interpreter: Interpreter,
+    ):
         self.declaration = declaration
         self.closure = closure
         self.interpreter = interpreter
@@ -668,7 +679,9 @@ def nuve_string(value: Any) -> str:
     if isinstance(value, list):
         return "[" + ", ".join(nuve_string(item) for item in value) + "]"
     if isinstance(value, dict):
-        pairs = (f"{nuve_string(key)}: {nuve_string(item)}" for key, item in value.items())
+        pairs = (
+            f"{nuve_string(key)}: {nuve_string(item)}" for key, item in value.items()
+        )
         return "{" + ", ".join(pairs) + "}"
     return str(value)
 
@@ -700,7 +713,9 @@ class Interpreter:
         def aralik(*args: Any) -> list[int]:
             if not 1 <= len(args) <= 3:
                 raise RuntimeError_("aralık 1, 2 veya 3 tam sayı alır")
-            if not all(isinstance(item, int) and not isinstance(item, bool) for item in args):
+            if not all(
+                isinstance(item, int) and not isinstance(item, bool) for item in args
+            ):
                 raise RuntimeError_("aralık yalnızca tam sayı alır")
             if len(args) == 3 and args[2] == 0:
                 raise RuntimeError_("aralık adımı sıfır olamaz")
@@ -766,7 +781,10 @@ class Interpreter:
             return input(nuve_string(prompt))
 
         def gui_ints(name: str, values: tuple[Any, ...]) -> None:
-            if not all(isinstance(value, int) and not isinstance(value, bool) for value in values):
+            if not all(
+                isinstance(value, int) and not isinstance(value, bool)
+                for value in values
+            ):
                 raise RuntimeError_(f"{name} tam sayı argümanları alır")
 
         def ekran_temizle(color: Any = 0) -> None:
@@ -832,7 +850,9 @@ class Interpreter:
         except _ReturnSignal as exc:
             raise RuntimeError_("fonksiyon dışında döndür kullanılamaz") from exc
         except (_BreakSignal, _ContinueSignal) as exc:
-            raise RuntimeError_("kır/sürdür yalnızca döngü içinde kullanılabilir") from exc
+            raise RuntimeError_(
+                "kır/sürdür yalnızca döngü içinde kullanılabilir"
+            ) from exc
         return result
 
     def execute(self, node: Any, environment: Environment) -> Any:
@@ -875,7 +895,9 @@ class Interpreter:
         if isinstance(node, ForStatement):
             iterable = self.evaluate(node.iterable, environment)
             if not isinstance(iterable, (list, str, dict)):
-                raise RuntimeError_("için döngüsü dizi, metin veya sözlük üzerinde çalışır")
+                raise RuntimeError_(
+                    "için döngüsü dizi, metin veya sözlük üzerinde çalışır"
+                )
             result = None
             guard = 0
             for value in iterable:
@@ -887,7 +909,7 @@ class Interpreter:
                     break
                 except _ContinueSignal:
                     pass
-                guard += 1
+                guard += 1 # noqa: SIM113
                 if guard > 10_000_000:
                     raise RuntimeError_("döngü güvenlik sınırını aştı")
             return result
@@ -916,7 +938,9 @@ class Interpreter:
             finally:
                 self.base_dir = previous_base
         if isinstance(node, ReturnStatement):
-            raise _ReturnSignal(None if node.value is None else self.evaluate(node.value, environment))
+            raise _ReturnSignal(
+                None if node.value is None else self.evaluate(node.value, environment)
+            )
         if isinstance(node, FunctionStatement):
             environment.define(node.name, NuveFunction(node, environment, self))
             return None
@@ -938,7 +962,9 @@ class Interpreter:
         if isinstance(node, MapLiteral):
             result = {}
             for key, value in node.entries:
-                result[self.evaluate(key, environment)] = self.evaluate(value, environment)
+                result[self.evaluate(key, environment)] = self.evaluate(
+                    value, environment
+                )
             return result
         if isinstance(node, Unary):
             value = self.evaluate(node.right, environment)
@@ -954,16 +980,24 @@ class Interpreter:
         if isinstance(node, Binary):
             left = self.evaluate(node.left, environment)
             if node.operator == "AND":
-                return self.truthy(left) and self.truthy(self.evaluate(node.right, environment))
+                return self.truthy(left) and self.truthy(
+                    self.evaluate(node.right, environment)
+                )
             if node.operator == "OR":
-                return self.truthy(left) or self.truthy(self.evaluate(node.right, environment))
+                return self.truthy(left) or self.truthy(
+                    self.evaluate(node.right, environment)
+                )
             right = self.evaluate(node.right, environment)
             return self.binary(node.operator, left, right)
         if isinstance(node, Call):
             callee = self.evaluate(node.callee, environment)
-            arguments = [self.evaluate(argument, environment) for argument in node.arguments]
+            arguments = [
+                self.evaluate(argument, environment) for argument in node.arguments
+            ]
             if not callable(callee):
-                raise RuntimeError_(f"çağrılabilir olmayan değer: {nuve_string(callee)}")
+                raise RuntimeError_(
+                    f"çağrılabilir olmayan değer: {nuve_string(callee)}"
+                )
             try:
                 return callee(*arguments)
             except NuveError:
@@ -991,11 +1025,21 @@ class Interpreter:
             return not result if operator == "NE" else result
         if operator in ("LT", "LE", "GT", "GE"):
             try:
-                return {"LT": left < right, "LE": left <= right, "GT": left > right, "GE": left >= right}[operator]
+                return {
+                    "LT": left < right,
+                    "LE": left <= right,
+                    "GT": left > right,
+                    "GE": left >= right,
+                }[operator]
             except TypeError as exc:
-                raise RuntimeError_("karşılaştırma için uyumlu değerler gerekir") from exc
+                raise RuntimeError_(
+                    "karşılaştırma için uyumlu değerler gerekir"
+                ) from exc
         if operator in ("BIT_AND", "BIT_OR", "BIT_XOR", "SHIFT_LEFT", "SHIFT_RIGHT"):
-            if not all(isinstance(value, int) and not isinstance(value, bool) for value in (left, right)):
+            if not all(
+                isinstance(value, int) and not isinstance(value, bool)
+                for value in (left, right)
+            ):
                 raise RuntimeError_("bit işlemleri için tam sayılar gerekir")
             if operator in ("SHIFT_LEFT", "SHIFT_RIGHT") and right < 0:
                 raise RuntimeError_("kaydırma miktarı negatif olamaz")
@@ -1095,15 +1139,25 @@ def repl() -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="nuve", description="Nüve programlama dili yorumlayıcısı")
+    parser = argparse.ArgumentParser(
+        prog="nuve", description="Nüve programlama dili yorumlayıcısı"
+    )
     parser.add_argument("--version", action="version", version=f"Nüve {VERSION}")
     parser.add_argument("file", nargs="?", help=".nv dosyası")
     parser.add_argument("-c", "--code", help="verilen Nüve kodunu çalıştır")
     parser.add_argument("--token", action="store_true", help="tokenleri göster")
-    parser.add_argument("--bytecode", action="store_true", help="üretilen bytecode'u göster")
-    parser.add_argument("--vm", action="store_true", help="deneysel bytecode sanal makinesini kullan")
-    parser.add_argument("--target", choices=("run", "c"), default="run", help="çıktı hedefi")
-    parser.add_argument("--freestanding", action="store_true", help="libc'siz C çıktısı üret")
+    parser.add_argument(
+        "--bytecode", action="store_true", help="üretilen bytecode'u göster"
+    )
+    parser.add_argument(
+        "--vm", action="store_true", help="deneysel bytecode sanal makinesini kullan"
+    )
+    parser.add_argument(
+        "--target", choices=("run", "c"), default="run", help="çıktı hedefi"
+    )
+    parser.add_argument(
+        "--freestanding", action="store_true", help="libc'siz C çıktısı üret"
+    )
     args = parser.parse_args(argv)
     try:
         if args.code is not None:
@@ -1124,21 +1178,29 @@ def main(argv: list[str] | None = None) -> int:
                 print(token)
             return 0
         if args.bytecode:
-            from bytecode import Compiler, nuve as bytecode_nuve
+            from bytecode import Compiler
+            from bytecode import nuve as bytecode_nuve
 
             # nuve.py doğrudan çalıştırıldığında bu dosya __main__ olur;
             # bytecode modülünün AST sınıflarıyla aynı modülü kullanmalıyız.
             bytecode_source = bytecode_nuve.parse_source(source)
-            for number, instruction in enumerate(Compiler().compile(bytecode_source).instructions):
+            for number, instruction in enumerate(
+                Compiler().compile(bytecode_source).instructions
+            ):
                 operands = " ".join(repr(item) for item in instruction[1:])
-                print(f"{number:04d}  {instruction[0]}" + (f" {operands}" if operands else ""))
+                print(
+                    f"{number:04d}  {instruction[0]}"
+                    + (f" {operands}" if operands else "")
+                )
             return 0
         if args.target == "c":
             from c_backend import emit_c
 
             print(emit_c(source), end="")
             return 0
-        base_dir = os.path.dirname(os.path.abspath(args.file)) if args.file else os.getcwd()
+        base_dir = (
+            os.path.dirname(os.path.abspath(args.file)) if args.file else os.getcwd()
+        )
         loaded_files = {os.path.abspath(args.file)} if args.file else set()
         if args.vm:
             from bytecode import run_source as run_bytecode
@@ -1150,7 +1212,6 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, NuveError) as error:
         print(f"Hata: {error}", file=sys.stderr)
         return 1
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

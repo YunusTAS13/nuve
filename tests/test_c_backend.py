@@ -22,7 +22,16 @@ class CBackendTests(unittest.TestCase):
         self.assertIn("nv_print_num(x)", generated)
 
         result = subprocess.run(
-            ["gcc", "-m32", "-ffreestanding", "-fsyntax-only", "-nostdinc", "-x", "c", "-"],
+            [
+                "gcc",
+                "-m32",
+                "-ffreestanding",
+                "-fsyntax-only",
+                "-nostdinc",
+                "-x",
+                "c",
+                "-",
+            ],
             input=generated,
             text=True,
             capture_output=True,
@@ -47,7 +56,9 @@ class CBackendTests(unittest.TestCase):
         self.assertIn("nv_mem_write8(753664", generated)
 
     def test_emits_gui_primitives(self):
-        generated = emit_c("ekran_temizle(3) dikdortgen(10, 20, 100, 40, 15) piksel(1, 2, 4) grafik_metin(3, 4, \"TEST\", 15)")
+        generated = emit_c(
+            'ekran_temizle(3) dikdortgen(10, 20, 100, 40, 15) piksel(1, 2, 4) grafik_metin(3, 4, "TEST", 15)'
+        )
         self.assertIn("nv_gui_clear(3)", generated)
         self.assertIn("nv_gui_rect(10, 20, 100, 40, 15)", generated)
         self.assertIn("nv_gui_pixel(1, 2, 4)", generated)
