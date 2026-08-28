@@ -31,7 +31,7 @@ jobs:
           if [ -f "requirements.txt" ]; then pip install -r requirements.txt; fi
 
       - name: Run Interpreter Tests
-        run: python3 -m unittest discover -v
+        run: PYTHONPATH=src python3 -m unittest discover -v
 
       - name: Build and Check (Makefile)
         run: make check
