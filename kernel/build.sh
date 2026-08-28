@@ -12,7 +12,7 @@ if [ -f "$SOURCE_ARG" ]; then
 else
     SOURCE_FILE="$KERNEL_DIR/$SOURCE_ARG"
 fi
-python3 "$ROOT/nuve.py" --target c --freestanding "$SOURCE_FILE" > "$BUILD_DIR/kernel.c"
+python3 "$ROOT/src/nuve.py" --target c --freestanding "$SOURCE_FILE" > "$BUILD_DIR/kernel.c"
 gcc -m32 -ffreestanding -fno-pie -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -ffunction-sections -nostdinc -c "$BUILD_DIR/kernel.c" -o "$BUILD_DIR/kernel.o"
 gcc -m32 -ffreestanding -fno-pie -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -ffunction-sections -nostdinc -c "$KERNEL_DIR/runtime.c" -o "$BUILD_DIR/runtime.o"
 ld -m elf_i386 -T "$KERNEL_DIR/linker.ld" -o "$BUILD_DIR/kernel.elf" "$BUILD_DIR/kernel.o" "$BUILD_DIR/runtime.o"

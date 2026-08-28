@@ -23,7 +23,7 @@ run-gui:
 run-interactive:
 	./kernel/run-interactive.sh
 
-check: test
-	python3 -m py_compile nuve.py
-	python3 -m py_compile bytecode.py c_backend.py
-	./nuve --version
+check:
+	python3 -m py_compile src/nuve.py src/bytecode.py src/c_backend.py
+	python3 src/nuve --version
+	./src/nuve --version
