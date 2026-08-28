@@ -1,7 +1,7 @@
 [project]
 name = "nuve"
 version = "0.5.0"
-description = "Add your description here"
+description = "Nüve: Türkçe sözdizimli programlama dili ve GUI kernel araştırma projesi"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []
