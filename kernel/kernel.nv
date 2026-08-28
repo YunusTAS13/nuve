@@ -1,0 +1,21 @@
+# Nüve ile yazılmış en küçük kernel örneği.
+# Freestanding alt küme: sayılar, fonksiyonlar, eğer, iken ve VGA çıktısı.
+
+fonksiyon bekle(tur) {
+    değişken i = 0
+    iken i < tur {
+        i = i + 1
+    }
+}
+
+değişken sayac = 0
+iken doğru {
+    yazdır("Nüve kernel çalışıyor. Sayaç: ")
+    yazdır(sayac)
+    yazdır("\n")
+    sayac = sayac + 1
+    eğer sayac == 5 {
+        durdur()
+    }
+    bekle(2000000)
+}

@@ -1,0 +1,18 @@
+# Fonksiyon, koşul, dizi ve döngü örneği
+
+fonksiyon fibonacci(n) {
+    eğer n <= 1 {
+        döndür n
+    }
+    döndür fibonacci(n - 1) + fibonacci(n - 2)
+}
+
+değişken sayilar = []
+değişken i = 0
+iken i < 10 {
+    ekle(sayilar, fibonacci(i))
+    i = i + 1
+}
+
+yazdır("İlk 10 Fibonacci sayısı:", sayilar)
+yazdır("Eleman sayısı:", uzunluk(sayilar))

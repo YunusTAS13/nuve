@@ -1,0 +1,3 @@
+fonksiyon ikiyle_carp(sayi) {
+    döndür sayi * 2
+}

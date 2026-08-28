@@ -1,0 +1,33 @@
+# Etkileşimli GUI demosu: boşluk tuşuyla buton durumu değişir.
+
+fonksiyon ciz(durum) {
+    ekran_temizle(1)
+    dikdortgen(0, 0, 320, 200, 1)
+    dikdortgen(0, 0, 320, 24, 9)
+    dikdortgen(18, 40, 284, 132, 8)
+    dikdortgen(26, 48, 268, 116, 7)
+    grafik_metin(34, 5, "NUVE GUI", 15)
+    grafik_metin(38, 62, "SYSTEM", 0)
+
+    eğer durum == 0 {
+        dikdortgen(92, 100, 136, 32, 10)
+        grafik_metin(122, 112, "READY", 0)
+    } değilse {
+        dikdortgen(92, 100, 136, 32, 2)
+        grafik_metin(116, 112, "ACTIVE", 15)
+    }
+}
+
+değişken durum = 0
+ciz(durum)
+
+iken doğru {
+    eğer klavye_hazir() {
+        değişken tarama = klavye_oku()
+        # PS/2 space make code.
+        eğer tarama == 0x39 {
+            durum = 1 - durum
+            ciz(durum)
+        }
+    }
+}

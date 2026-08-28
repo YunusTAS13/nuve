@@ -1,0 +1,2 @@
+kullan "yardim.nv"
+yazdır("21'in iki katı:", ikiyle_carp(21))

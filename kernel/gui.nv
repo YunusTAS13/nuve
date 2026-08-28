@@ -1,0 +1,28 @@
+# Nüve ile yazılmış basit grafik masaüstü demosu.
+# Boot sektörü VGA mode 13h'i açar; bu API framebuffer'a çizim yapar.
+
+ekran_temizle(1)
+
+# Arka plan, üst başlık çubuğu ve panel.
+dikdortgen(0, 0, 320, 200, 1)
+dikdortgen(0, 0, 320, 24, 9)
+dikdortgen(18, 40, 284, 132, 8)
+dikdortgen(26, 48, 268, 116, 7)
+
+# Pencere başlığı ve üç buton.
+dikdortgen(26, 48, 268, 16, 9)
+dikdortgen(274, 52, 5, 5, 4)
+dikdortgen(282, 52, 5, 5, 14)
+dikdortgen(290, 52, 5, 5, 2)
+
+grafik_metin(34, 5, "NUVE GUI", 15)
+grafik_metin(38, 62, "SYSTEM", 0)
+grafik_metin(56, 132, "READY", 0)
+
+# Basit bir ilerleme çubuğu.
+dikdortgen(48, 108, 220, 12, 0)
+dikdortgen(50, 110, 145, 8, 10)
+
+# Ekranı canlı tut.
+iken doğru {
+}

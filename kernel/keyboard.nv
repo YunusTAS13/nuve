@@ -1,0 +1,15 @@
+# Deneysel PS/2 klavye polling örneği.
+# Derlemek için kernel.nv yerine bu dosyayı build.sh'ye vermek yeterlidir.
+
+fonksiyon veri_var_mi() {
+    döndür (port_oku(0x64) & 1) == 1
+}
+
+iken doğru {
+    eğer veri_var_mi() {
+        değişken tarama = port_oku(0x60)
+        yazdır("Klavye scancode: ")
+        yazdır(tarama)
+        yazdır("\n")
+    }
+}

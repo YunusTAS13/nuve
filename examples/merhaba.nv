@@ -1,0 +1,10 @@
+# Nüve'nin ilk örneği
+
+değişken isim = "Dünya"
+yazdır("Merhaba, " + isim + "!")
+
+fonksiyon selamla(kime) {
+    döndür "Merhaba " + kime
+}
+
+yazdır(selamla("Nüve"))

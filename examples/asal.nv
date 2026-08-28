@@ -1,0 +1,24 @@
+# Nüve ile asal sayı bulma
+
+fonksiyon asal_mi(sayi) {
+    eğer sayi < 2 {
+        döndür yanlış
+    }
+
+    değişken bölen = 2
+    iken bölen * bölen <= sayi {
+        eğer sayi % bölen == 0 {
+            döndür yanlış
+        }
+        bölen = bölen + 1
+    }
+    döndür doğru
+}
+
+değişken n = 2
+iken n <= 30 {
+    eğer asal_mi(n) {
+        yazdır(n)
+    }
+    n = n + 1
+}
