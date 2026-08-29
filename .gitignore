@@ -1,8 +1,21 @@
+
+#kernel build
+kernel/build/
+
+#uv and python files
+uv.lock 
+.python-version
+src/*.egg-info
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/
-kernel/build/
-src/*.egg-info
-uv.lock
-.python-version
+
+#build folders (WiP)
+nuve.onefile-build
+nuve.bin
+nuve.dist
+nuve.build
+
+#nüve klasörleri
+nuve_eklentileri/

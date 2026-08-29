@@ -5,17 +5,17 @@ Nüve, Türkçe anahtar kelimeleri olan, sıfır bağımlılıkla yazılmış k�
 ## Çalıştırma
 
 ```bash
-python3 nuve.py examples/merhaba.nv
-python3 nuve.py -c 'yazdır(2 + 3 * 4)'
-python3 nuve.py
-python3 nuve.py --vm
-python3 nuve.py --version
+python3 src/nuve.py examples/merhaba.nv
+python3 src/nuve.py -c 'yazdır(2 + 3 * 4)'
+python3 src/nuve.py
+python3 src/nuve.py --vm
+python3 src/nuve.py --version
 # deneysel bytecode yolu
-python3 nuve.py --vm examples/fibonacci.nv
+python3 src/nuve.py --vm examples/fibonacci.nv
 # bytecode inceleme
-python3 nuve.py --bytecode -c 'yazdır(2 + 3)'
+python3 src/nuve.py --bytecode -c 'yazdır(2 + 3)'
 # freestanding C çıktısı
-python3 nuve.py --target c examples/merhaba.nv
+python3 src/nuve.py --target c examples/merhaba.nv
 
 # boot edilebilir demo kernel
 ./kernel/build.sh
@@ -86,9 +86,9 @@ ASCII klavye kolaylığı için `degisken`, `eger`, `dondur`, `dogru`, `yanlis`,
 
 ```text
 nuve/
-├── nuve.py
-├── bytecode.py
-├── c_backend.py
+├── nuve_eklentileri/
+|   |
+|   └── __init__.py
 ├── kernel/
 │   ├── boot.asm
 │   ├── build.sh
@@ -106,6 +106,11 @@ nuve/
 ├── examples/
 │   ├── fibonacci.nv
 │   └── merhaba.nv
+├── src/
+|   ├── nuve
+|   ├── nuve.py
+|   ├── bytecode.py
+|   ├── c_backend.py
 └── tests/
     └── test_nuve.py
 ```

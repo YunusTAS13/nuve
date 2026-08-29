@@ -1,12 +1,12 @@
 .PHONY: test examples kernel gui-kernel run-kernel run-gui run-interactive check
 
 test:
-	python3 -m unittest discover -v
+	PYTHONPATH=src python3 -m unittest discover -v
 
 examples:
-	./nuve examples/merhaba.nv
-	./nuve examples/fibonacci.nv
-	./nuve examples/asal.nv
+	./src/nuve examples/merhaba.nv
+	./src/nuve examples/fibonacci.nv
+	./src/nuve examples/asal.nv
 
 kernel:
 	./kernel/build.sh

@@ -9,12 +9,14 @@ amaç dilin nasıl çalıştığının kolayca incelenebilmesidir.
 from __future__ import annotations
 
 import argparse
-import math
 import os
 import sys
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Any
+
+from extension import ModulYoneticisi
+from word_set import KEYWORDS
 
 VERSION = "0.5.0"
 
@@ -53,38 +55,6 @@ class Token:
 
     def __str__(self) -> str:
         return f"{self.kind}({self.value!r})@{self.line}:{self.column}"
-
-
-KEYWORDS = {
-    "değişken": "LET",
-    "degisken": "LET",
-    "eğer": "IF",
-    "eger": "IF",
-    "değilse": "ELSE",
-    "degilse": "ELSE",
-    "iken": "WHILE",
-    "için": "FOR",
-    "icin": "FOR",
-    "içinde": "IN",
-    "icinde": "IN",
-    "kır": "BREAK",
-    "kir": "BREAK",
-    "sürdür": "CONTINUE",
-    "surdur": "CONTINUE",
-    "kullan": "IMPORT",
-    "fonksiyon": "FUNCTION",
-    "döndür": "RETURN",
-    "dondur": "RETURN",
-    "doğru": "TRUE",
-    "dogru": "TRUE",
-    "yanlış": "FALSE",
-    "yanlis": "FALSE",
-    "yok": "NULL",
-    "ve": "AND",
-    "veya": "OR",
-    "değil": "NOT",
-    "degil": "NOT",
-}
 
 
 class Lexer:
@@ -701,6 +671,7 @@ class Interpreter:
         self.install_builtins()
 
     def install_builtins(self) -> None:
+
         def yazdir(*values: Any) -> None:
             self.output(" ".join(nuve_string(value) for value in values))
 
@@ -812,35 +783,38 @@ class Interpreter:
         def klavye_oku() -> int:
             return 0
 
-        self.globals.define("yazdır", yazdir)
-        self.globals.define("yazdir", yazdir)
-        self.globals.define("uzunluk", uzunluk)
-        self.globals.define("aralık", aralik)
-        self.globals.define("aralik", aralik)
-        self.globals.define("ekle", ekle)
-        self.globals.define("sayı", sayi)
-        self.globals.define("sayi", sayi)
-        self.globals.define("metin", metin)
-        self.globals.define("tip", tip)
-        self.globals.define("tür", tip)
-        self.globals.define("tur", tip)
-        self.globals.define("anahtarlar", anahtarlar)
-        self.globals.define("değerler", degerler)
-        self.globals.define("degerler", degerler)
-        self.globals.define("var_mı", var_mi)
-        self.globals.define("var_mi", var_mi)
-        self.globals.define("iddia", iddia)
-        self.globals.define("girdi", girdi)
-        self.globals.define("al", girdi)
-        self.globals.define("ekran_temizle", ekran_temizle)
-        self.globals.define("piksel", piksel)
-        self.globals.define("dikdortgen", dikdortgen)
-        self.globals.define("grafik_metin", grafik_metin)
-        self.globals.define("klavye_hazir", klavye_hazir)
-        self.globals.define("klavye_oku", klavye_oku)
-        self.globals.define("mutlak", abs)
-        self.globals.define("karekök", math.sqrt)
-        self.globals.define("karekok", math.sqrt)
+        yerlesikler = [
+            ("yazdır", yazdir),
+            ("yazdir", yazdir),
+            ("uzunluk", uzunluk),
+            ("aralık", aralik),
+            ("aralik", aralik),
+            ("ekle", ekle),
+            ("sayı", sayi),
+            ("sayi", sayi),
+            ("metin", metin),
+            ("tip", tip),
+            ("tür", tip),
+            ("tur", tip),
+            ("anahtarlar", anahtarlar),
+            ("değerler", degerler),
+            ("degerler", degerler),
+            ("var_mı", var_mi),
+            ("var_mi", var_mi),
+            ("iddia", iddia),
+            ("girdi", girdi),
+            ("al", girdi),
+            ("ekran_temizle", ekran_temizle),
+            ("piksel", piksel),
+            ("dikdortgen", dikdortgen),
+            ("grafik_metin", grafik_metin),
+            ("klavye_hazir", klavye_hazir),
+            ("klavye_oku", klavye_oku),
+        ]
+        eklenti_yoneticisi = ModulYoneticisi("nuve_eklentileri")
+        eklenti_yoneticisi.modul_baslat(yerlesikler)
+        for isim, fonksiyon in yerlesikler:
+            self.globals.define(isim, fonksiyon)
 
     def run(self, statements: Iterable[Any]) -> Any:
         result = None
@@ -909,7 +883,7 @@ class Interpreter:
                     break
                 except _ContinueSignal:
                     pass
-                guard += 1 # noqa: SIM113
+                guard += 1  # noqa: SIM113
                 if guard > 10_000_000:
                     raise RuntimeError_("döngü güvenlik sınırını aştı")
             return result
@@ -1212,6 +1186,7 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, NuveError) as error:
         print(f"Hata: {error}", file=sys.stderr)
         return 1
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

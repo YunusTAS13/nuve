@@ -1,0 +1,33 @@
+"""Dil ile ilgili olan Anahtar kelimelerini tutan dosya"""
+
+# nuve için anahtar kelimeler
+KEYWORDS = {
+    "değişken": "LET",
+    "degisken": "LET",
+    "eğer": "IF",
+    "eger": "IF",
+    "değilse": "ELSE",
+    "degilse": "ELSE",
+    "iken": "WHILE",
+    "için": "FOR",
+    "icin": "FOR",
+    "içinde": "IN",
+    "icinde": "IN",
+    "kır": "BREAK",
+    "kir": "BREAK",
+    "sürdür": "CONTINUE",
+    "surdur": "CONTINUE",
+    "kullan": "IMPORT",
+    "fonksiyon": "FUNCTION",
+    "döndür": "RETURN",
+    "dondur": "RETURN",
+    "doğru": "TRUE",
+    "dogru": "TRUE",
+    "yanlış": "FALSE",
+    "yanlis": "FALSE",
+    "yok": "NULL",
+    "ve": "AND",
+    "veya": "OR",
+    "değil": "NOT",
+    "degil": "NOT",
+}
