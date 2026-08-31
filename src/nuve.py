@@ -12,10 +12,11 @@ import argparse
 import os
 import sys
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
 from typing import Any
 
 from extension import ModulYoneticisi
+from shared import *
+from shared import _BreakSignal, _ContinueSignal, _ReturnSignal
 from word_set import KEYWORDS
 
 VERSION = "0.5.0"
@@ -25,37 +26,34 @@ VERSION = "0.5.0"
 if __name__ == "__main__":
     sys.modules.setdefault("nuve", sys.modules[__name__])
 
+# ---------------------------------------------------------------------------
+# Değerler
+
+PRECEDENCE = {
+    "OR": 1,
+    "AND": 2,
+    "BIT_OR": 3,
+    "BIT_XOR": 4,
+    "BIT_AND": 5,
+    "EQ": 6,
+    "NE": 6,
+    "LT": 7,
+    "LE": 7,
+    "GT": 7,
+    "GE": 7,
+    "SHIFT_LEFT": 8,
+    "SHIFT_RIGHT": 8,
+    "PLUS": 9,
+    "MINUS": 9,
+    "STAR": 10,
+    "SLASH": 10,
+    "PERCENT": 10,
+}
+
+
 
 # ---------------------------------------------------------------------------
 # Hatalar ve tokenler
-
-
-class NuveError(Exception):
-    """Kullanıcıya gösterilecek, kaynak konumlu Nüve hatası."""
-
-
-class LexerError(NuveError):
-    pass
-
-
-class ParseError(NuveError):
-    pass
-
-
-class RuntimeError_(NuveError):
-    pass
-
-
-@dataclass(frozen=True)
-class Token:
-    kind: str
-    value: Any
-    line: int
-    column: int
-
-    def __str__(self) -> str:
-        return f"{self.kind}({self.value!r})@{self.line}:{self.column}"
-
 
 class Lexer:
     """Kaynak metni token akışına çevirir."""
@@ -223,150 +221,6 @@ class Lexer:
 
 # ---------------------------------------------------------------------------
 # AST ve parser
-
-
-@dataclass
-class Literal:
-    value: Any
-
-
-@dataclass
-class Variable:
-    name: str
-
-
-@dataclass
-class Array:
-    items: list[Any]
-
-
-@dataclass
-class MapLiteral:
-    entries: list[tuple[Any, Any]]
-
-
-@dataclass
-class Unary:
-    operator: str
-    right: Any
-
-
-@dataclass
-class Binary:
-    left: Any
-    operator: str
-    right: Any
-
-
-@dataclass
-class Call:
-    callee: Any
-    arguments: list[Any]
-
-
-@dataclass
-class Index:
-    target: Any
-    index: Any
-
-
-@dataclass
-class ExpressionStatement:
-    expression: Any
-
-
-@dataclass
-class LetStatement:
-    name: str
-    initializer: Any
-
-
-@dataclass
-class AssignStatement:
-    name: str
-    value: Any
-
-
-@dataclass
-class SetIndexStatement:
-    target: Any
-    index: Any
-    value: Any
-
-
-@dataclass
-class Block:
-    statements: list[Any]
-
-
-@dataclass
-class IfStatement:
-    condition: Any
-    then_branch: Block
-    else_branch: Block | IfStatement | None
-
-
-@dataclass
-class WhileStatement:
-    condition: Any
-    body: Block
-
-
-@dataclass
-class ForStatement:
-    name: str
-    iterable: Any
-    body: Block
-
-
-@dataclass
-class BreakStatement:
-    pass
-
-
-@dataclass
-class ContinueStatement:
-    pass
-
-
-@dataclass
-class ImportStatement:
-    path: Any
-
-
-@dataclass
-class ReturnStatement:
-    value: Any | None
-
-
-@dataclass
-class FunctionStatement:
-    name: str
-    parameters: list[str]
-    body: Block
-
-
-PRECEDENCE = {
-    "OR": 1,
-    "AND": 2,
-    "BIT_OR": 3,
-    "BIT_XOR": 4,
-    "BIT_AND": 5,
-    "EQ": 6,
-    "NE": 6,
-    "LT": 7,
-    "LE": 7,
-    "GT": 7,
-    "GE": 7,
-    "SHIFT_LEFT": 8,
-    "SHIFT_RIGHT": 8,
-    "PLUS": 9,
-    "MINUS": 9,
-    "STAR": 10,
-    "SLASH": 10,
-    "PERCENT": 10,
-}
-
 
 class Parser:
     def __init__(self, tokens: list[Token]):
@@ -571,19 +425,6 @@ class Parser:
 
 # ---------------------------------------------------------------------------
 # Yorumlayıcı
-
-
-class _ReturnSignal(Exception):
-    def __init__(self, value: Any):
-        self.value = value
-
-
-class _BreakSignal(Exception):
-    pass
-
-
-class _ContinueSignal(Exception):
-    pass
 
 
 class Environment:
@@ -811,7 +652,7 @@ class Interpreter:
             ("klavye_hazir", klavye_hazir),
             ("klavye_oku", klavye_oku),
         ]
-        eklenti_yoneticisi = ModulYoneticisi("nuve_eklentileri")
+        eklenti_yoneticisi = ModulYoneticisi("~/.nuve/eklentiler")
         eklenti_yoneticisi.modul_baslat(yerlesikler)
         for isim, fonksiyon in yerlesikler:
             self.globals.define(isim, fonksiyon)

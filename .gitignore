@@ -10,12 +10,17 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/
+venv/
+.venv/
 
 #build folders (WiP)
 nuve.onefile-build
 nuve.bin
 nuve.dist
 nuve.build
+build
+dist
+
 
 #nüve klasörleri
 nuve_eklentileri/

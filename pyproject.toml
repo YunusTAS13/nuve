@@ -13,6 +13,10 @@ nuve = "nuve:main"
 requires = ["setuptools>=61.0.0"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools]
-py-modules = ["nuve"]
-package-dir = {"" = "src"}
+[tool.setuptools.package-data]
+"*" = ["*.py"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["*"]
+namespaces = false

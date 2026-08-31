@@ -2,7 +2,7 @@
 
 ## Hazırlık
 
-`test.py`'ı çalıstırma dizininizdeki `nuve_eklentileri` klasörüne ekleyin (klasör içine `__init__.py` olduğundan emin olun!)
+`test.py`'ı kullsnıcı dizininizdeki `.nuve` un altındaki `eklentiler` klasörüne ekleyin (klasör içine `__init__.py` olduğundan emin olun!)
 
 ## çalıstırma
 

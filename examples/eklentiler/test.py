@@ -9,6 +9,6 @@ def topla(a,b):
 # yani nv dosyanızın içinde yazdır(__test()) yazarsanız çalısır
 # bu liste içindeki tupel lardaki ilk değer nv içindeki çağırma adı ikinci değer ise python dosyasındaki fonksiyon 
 # ! ÖNEMLİ python dosyanızdaki fonksiyon kısmında parantez "(" ")" KOYMAYIN
-ekle = [("__test",test),
-        ("topla",topla)
+ekle = [("test_test",test),
+        ("test_topla",topla)
 ] 
