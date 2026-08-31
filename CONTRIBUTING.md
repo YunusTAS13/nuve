@@ -6,7 +6,7 @@ araştırma projesidir. Katkılar AGPL-3.0-or-later ile uyumlu olmalıdır.
 ## Geliştirme
 
 ```bash
-python3 -m unittest discover -v
+PYTHONPATH=src python3 -m unittest discover -v
 make check
 make kernel
 ```

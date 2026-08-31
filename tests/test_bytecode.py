@@ -1,11 +1,10 @@
-import unittest
-from io import StringIO
-from contextlib import redirect_stdout
 import tempfile
+import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 
-from bytecode import run_source
-from bytecode import BytecodeError
+from bytecode import BytecodeError, run_source
 from nuve import main
 
 
@@ -29,7 +28,9 @@ class BytecodeTests(unittest.TestCase):
         )
 
     def test_bytecode_bitwise_operations(self):
-        self.assertEqual(self.execute("yazdır(0xF0 & 0x0F, 0b1010 | 0b0101, 3 << 2)"), ["0 15 12"])
+        self.assertEqual(
+            self.execute("yazdır(0xF0 & 0x0F, 0b1010 | 0b0101, 3 << 2)"), ["0 15 12"]
+        )
 
     def test_bytecode_maps_arrays_and_conditions(self):
         self.assertEqual(
@@ -94,7 +95,9 @@ class BytecodeTests(unittest.TestCase):
                 "fonksiyon üç(x) { döndür x * 3 }\n", encoding="utf-8"
             )
             output = []
-            run_source('kullan "matematik.nv" yazdır(üç(7))', output.append, base_dir=directory)
+            run_source(
+                'kullan "matematik.nv" yazdır(üç(7))', output.append, base_dir=directory
+            )
             self.assertEqual(output, ["21"])
 
 
