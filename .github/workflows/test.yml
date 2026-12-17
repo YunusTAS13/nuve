@@ -1,0 +1,16 @@
+name: Nüve testleri
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+      - name: Python testleri
+        run: make check
+      - name: Freestanding kernel imajı
+        run: make kernel
